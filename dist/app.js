@@ -2,7 +2,7 @@
   'use strict';
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
-  const STORE = 'codekshetra.invitation.v1';
+  const STORE = 'svpcet.ai.alumniMeet2026.v1';
   // Verified against SVPCET's About Us directory and September 2026 SWAGATAM report.
   const guestRoles = [
     'Director, SVPCET', 'Financial Administrator, SVPCET', 'Management Member',
@@ -15,26 +15,30 @@
     'Head – Administration Department; Coordinator – Incubation & Entrepreneurship Development',
   ];
   const invitedGuests = ['Fr. Paul Chandrankunnel', 'Fr. Siju Jose', 'Fr. Stanley Wilson', 'Dr. Manoj Bramhe', 'Dr. Shabana Pathan', 'Dr. Sushant Satputaley', 'Dr. Harish Rajurkar', 'Dr. Jyoti Rothe', 'Dr. Abhay Hirekhan', 'Dr. Vikas Bhowate', 'Dr. Amit Bhende', 'Dr. Manish Gudadhe', 'Dr. Abhishek Pathak', 'Dr. Pravin Sen', 'Dr. Shriraghavan Madhubushi', 'Dr. Prashant Maheshwary', 'Dr. Homeshwar Nagpure'].map((name, i) => ({ id: `invited-${i + 1}`, name, role: '' }));
-  const DEFAULT_MESSAGE = 'Your esteemed presence would be an honour and a great source of encouragement for all the participants.';
   invitedGuests.forEach((guest, index) => { guest.role = guestRoles[index]; });
   const defaults = () => ({
     guestId: invitedGuests[0].id,
     guests: invitedGuests.map(g => ({ ...g })),
-    event: { date: '31st October 2026', time: '1:15 PM', venue: '2nd floor auditorium, B Block, St. Vincent Pallotti College of Engineering & Technology, Nagpur', message: DEFAULT_MESSAGE }, signatures: {},
+    event: {
+      date: '18 December 2026',
+      time: '2:15 PM – 4:15 PM',
+      venue: 'Department of Artificial Intelligence',
+      message: 'Your presence will make the occasion more special!',
+    },
+    signatures: {},
   });
   let storageAvailable = true;
   function readStore() {
     const fallback = defaults();
     try {
       const raw = localStorage.getItem(STORE);
-      if (!raw) return fallback;
-      const data = JSON.parse(raw);
+      // Reuse locally edited guests, keeping the previous event and signatures separate.
+      const previous = raw ? null : JSON.parse(localStorage.getItem('codekshetra.invitation.v1'));
+      const data = raw ? JSON.parse(raw) : { ...fallback, guests: previous?.guests, guestId: previous?.guestId };
       if (!data || !Array.isArray(data.guests) || !data.guests.length) return fallback;
       data.guests = data.guests.filter(g => g && typeof g.id === 'string' && typeof g.name === 'string' && typeof g.role === 'string');
       if (!data.guests.length) return fallback;
       data.event = Object.fromEntries(Object.keys(fallback.event).map(k => [k, typeof data.event?.[k] === 'string' ? data.event[k] : fallback.event[k]]));
-      for (const key of ['date', 'time', 'venue']) if (!data.event[key]) data.event[key] = fallback.event[key];
-      if (data.event.message.startsWith('Your presence would make this occasion')) data.event.message = DEFAULT_MESSAGE;
       for (const guest of invitedGuests) {
         const existing = data.guests.find(g => g.name.trim().replace(/\s+/g, ' ').toLowerCase() === guest.name.toLowerCase());
         if (existing) {
@@ -88,13 +92,13 @@
   function personalize() {
     const guest = currentGuest();
     $$('[data-guest-name]').forEach(el => { el.textContent = guest.name; });
-    $$('[data-guest-role]').forEach(el => { el.textContent = guest.role; });
-    $$('[data-guest-short]').forEach(el => { el.textContent = guest.id === 'welcome' && guest.name === 'Our distinguished guest' ? 'you' : guest.name; });
+    $$('[data-guest-role]').forEach(el => { el.textContent = guest.role; el.hidden = !guest.role; });
     $$('[data-event]').forEach(el => {
       const field = el.dataset.event;
-      el.textContent = data.event[field] || (field === 'message' ? DEFAULT_MESSAGE : 'To be announced');
+      el.textContent = data.event[field];
+      (el.closest('.event-detail') || el).hidden = !data.event[field];
     });
-    document.title = 'CODEKSHETRA 2026 — Your invitation';
+    document.title = '1st Alumni Meet — Your invitation';
     populateOpeningSelect();
   }
 
@@ -207,6 +211,7 @@
       select.after(description); select.setAttribute('aria-describedby', description.id);
     }
     description.textContent = currentGuest().role;
+    description.hidden = !currentGuest().role;
   }
   $('#opening-guest-select').addEventListener('change', event => {
     const id = event.target.value;
@@ -267,7 +272,6 @@
   // Normalized points survive resize/orientation changes without losing strokes.
   function hasSignature() { return strokes.length > 0 || typed.length > 0; }
   function updateSignatureControls() {
-    $('.canvas-placeholder').hidden = hasSignature();
     $('#undo-signature').disabled = !hasSignature();
     $('#clear-signature').disabled = !hasSignature();
     $('#save-signature').disabled = !hasSignature() || (saved && !dirty);
@@ -422,7 +426,7 @@
     $('#signature-preview').hidden = !present;
     $('#signature-prompt').hidden = !!present;
     if (present) $('#signature-preview').src = signatureImage(record);
-    $('#slot-caption').textContent = present ? 'Saved on this device · Tap to edit' : 'Tap to sign full screen';
+    $('#slot-caption').textContent = present ? 'Saved on this device · Tap to edit' : '';
   }
   function closeSignature() {
     if (capturing) return;
@@ -481,9 +485,9 @@
         await image.decode();
         const out = document.createElement('canvas'); out.width = image.naturalWidth; out.height = image.naturalHeight;
         out.getContext('2d').drawImage(image, 0, 0);
-        downloadCanvas(out, `codekshetra-${safeName(guestName)}-signature.png`);
+        downloadCanvas(out, `alumni-meet-${safeName(guestName)}-signature.png`);
       } catch { setSignatureStatus('Could not read the saved signature. Please try again.', true); }
-    } else { renderSignature(); downloadCanvas(canvas, `codekshetra-${safeName(currentGuest().name)}-signature.png`); }
+    } else { renderSignature(); downloadCanvas(canvas, `alumni-meet-${safeName(currentGuest().name)}-signature.png`); }
   });
   function wrappedText(ctx, text, x, y, width, lineHeight) {
     let line = '';
@@ -517,20 +521,21 @@
     ctx.strokeStyle = theme === 'aurora' ? '#48516c' : '#bac1c7'; ctx.lineWidth = 1; ctx.strokeRect(50, 50, 1100, 1800);
     ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.font = '18px Arial'; ctx.fillText('A PERSONAL INVITATION', 600, 125);
-    ctx.font = '66px Georgia'; ctx.fillText('CODEKSHETRA 2026', 600, 235);
-    ctx.font = 'italic 32px Georgia'; ctx.fillText('Inauguration Ceremony', 600, 330);
+    ctx.font = '66px Georgia'; ctx.fillText('1st Alumni Meet', 600, 235);
+    ctx.font = 'italic 32px Georgia'; ctx.fillText('Department of Artificial Intelligence', 600, 330, 980);
     let nameSize = 46; ctx.font = `${nameSize}px Georgia`;
     while (ctx.measureText(guest.name).width > 960 && nameSize > 16) { nameSize--; ctx.font = `${nameSize}px Georgia`; }
     ctx.fillText(guest.name, 600, 440);
     ctx.font = '22px Arial'; ctx.fillText(guest.role, 600, 490, 960);
     ctx.textAlign = 'left'; ctx.font = '26px Georgia';
-    let y = wrappedText(ctx, 'The Rotaract Club of SVPCET, under the Student Affairs & Development Cell (SADC), cordially invites you to the inauguration ceremony of CODEKSHETRA 2026 — Enter the Kshetra. Solve the Impossible. A National-Level 24-Hour Hackathon.', 120, 600, 960, 43);
-    y = wrappedText(ctx, eventDetails.message || DEFAULT_MESSAGE, 120, y + 30, 960, 43);
+    let y = wrappedText(ctx, 'The Department of Artificial Intelligence at St. Vincent Pallotti College of Engineering & Technology, Nagpur, warmly invites you to our 1st Alumni Meet.', 120, 600, 960, 43);
+    if (eventDetails.message) y = wrappedText(ctx, eventDetails.message, 120, y + 30, 960, 43);
     // Event fields occupy fixed positions and long values wrap safely.
     y = Math.max(1000, y + 35);
     ['date','time','venue'].forEach(key => {
+      if (!eventDetails[key]) return;
       ctx.font = '16px Arial'; ctx.fillText(key.toUpperCase(), 120, y);
-      ctx.font = '26px Georgia'; y = wrappedText(ctx, eventDetails[key] || 'To be announced', 120, y + 38, 960, 34) + 25;
+      ctx.font = '26px Georgia'; y = wrappedText(ctx, eventDetails[key], 120, y + 38, 960, 34) + 25;
     });
     // Grow a long-content export rather than clipping its signature.
     if (y > 1330) {
@@ -538,9 +543,9 @@
       const large = resized.getContext('2d'); large.fillStyle = bg; large.fillRect(0,0,resized.width,resized.height);
       large.drawImage(out,0,0); large.fillStyle = bg; large.fillRect(0,1800,1200,resized.height-1800);
       large.strokeStyle = ctx.strokeStyle; large.strokeRect(50,50,1100,resized.height-100);
-      addExportSignature(large, y + 30, ink, signatureSource); downloadCanvas(resized, `codekshetra-${safeName(guest.name)}-invitation.png`); return;
+      addExportSignature(large, y + 30, ink, signatureSource); downloadCanvas(resized, `alumni-meet-${safeName(guest.name)}-invitation.png`); return;
     }
-    addExportSignature(ctx, 1390, ink, signatureSource); downloadCanvas(out, `codekshetra-${safeName(guest.name)}-invitation.png`);
+    addExportSignature(ctx, 1390, ink, signatureSource); downloadCanvas(out, `alumni-meet-${safeName(guest.name)}-invitation.png`);
   }
   function addExportSignature(ctx, y, ink, sig) {
     // Uniform scaling preserves the actual signature, regardless of tablet orientation.
@@ -548,8 +553,10 @@
     const scale = Math.min(960 / width, 280 / height);
     ctx.drawImage(sig, 120 + (960 - width * scale) / 2, y + (280 - height * scale) / 2, width * scale, height * scale);
     ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.font = '14px Arial';
-    ctx.fillText('A MARK TO REMEMBER · CODEKSHETRA', 600, y + 325);
-    ctx.font = 'italic 24px Georgia'; ctx.fillText('Warm Regards, Organizing Committee · Rotaract Club of SVPCET', 600, y + 390);
+    ctx.fillText('A MARK TO REMEMBER · 1st Alumni Meet', 600, y + 325);
+    ctx.font = '22px Georgia';
+    ctx.fillText('Prof. Snehal Awachat · Alumni Meet Faculty Coordinator · +91 82377 76796', 600, y + 372);
+    ctx.fillText('Dr. Vikas Bhowate · HOD AI', 600, y + 410);
   }
   if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe($('.canvas-wrap'));
   else window.addEventListener('resize', resizeCanvas);

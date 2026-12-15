@@ -74,3 +74,15 @@ body[data-theme=aurora] .gate{height:100dvh;min-height:720px!important;padding:1
 @media(max-width:820px){body[data-theme=aurora] .gate{min-height:820px!important;padding-top:190px!important}.gate .gate-copy{top:100px;left:6vw;right:6vw;width:auto!important;text-align:left}.gate .gate-copy h1{font-size:28px;margin:8px 0}.gate .gate-copy h1 br{display:none}.gate .gate-copy h1 em{margin-left:8px}.gate .gate-copy p{display:none}.gate .folio-wrap{width:min(430px,64vw);height:min(550px,60vh)}.change-guest{top:105px}.gate .gate-bottom .center-note{bottom:38px}.gate .gate-bottom{bottom:22px}.gate .folio-label h2{font-size:24px}}
 @media(max-width:520px){.setup-card{padding:26px}.setup-card h1{font-size:34px}.gate .folio-wrap{width:69vw;height:410px}.gate .ribbon{left:-35px;right:-35px}.gate .bow-loop{width:160px;height:125px}.gate .open-seal{width:90px;height:90px;top:calc(41% + 23px)}.gate .folio-label h2{font-size:18px}.gate .folio-foot{bottom:34px}.gate .ribbon-tail{height:130px}.change-guest{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.setup-card,.gate .folio-wrap,.gate:not(.opening) .open-seal{animation:none}.gate .ribbon-half,.gate .folio-door{transition:none}}
+
+.contacts { display:flex; flex-wrap:wrap; gap:18px 44px; line-height:1.55; }
+.contacts strong { display:block; font:normal 21px Georgia,serif; }
+.contacts span, .contacts a { display:block; font-size:14px; margin-top:4px; }
+.contacts a { color:inherit; text-underline-offset:4px; }
+.signature-slot:has(#signature-preview[hidden]) { width:auto; padding:12px 20px; }
+.signature-slot:has(#signature-preview[hidden]) .signature-preview { height:auto; margin:0; border:0; }
+.slot-caption:empty, .event-details:not(:has(.event-detail:not([hidden]))) { display:none; }
+@media(max-width:699px) {
+  .invitation-bottom { flex-direction:column; align-items:flex-start; gap:24px; }
+  .contacts { flex-direction:column; }
+}

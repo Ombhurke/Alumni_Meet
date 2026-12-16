@@ -15,7 +15,7 @@
     'Head – Administration Department; Coordinator – Incubation & Entrepreneurship Development',
     'Dean Academics, SVPCET',
   ];
-  const invitedGuests = ['Fr. Paul Chandrankunnel', 'Fr. Siju Jose', 'Fr. Stanley Wilson', 'Dr. Manoj Bramhe', 'Dr. Shabana Pathan', 'Dr. Sushant Satputaley', 'Dr. Harish Rajurkar', 'Dr. Jyoti Rothe', 'Dr. Abhay Hirekhan', 'Dr. Vikas Bhowate', 'Dr. Amit Bhende', 'Dr. Manish Gudadhe', 'Dr. Abhishek Pathak', 'Dr. Pravin Sen', 'Dr. Shriraghavan Madhubushi', 'Dr. Prashant Maheshwary', 'Dr. Homeshwar Nagpure', 'Dr. Pramod Lanjewar'].map((name, i) => ({ id: `invited-${i + 1}`, name, role: '' }));
+  const invitedGuests = ['Fr. Dr. Paul Chandrankunnel', 'Fr. Siju Jose', 'Fr. Dr. Stanley Wilson', 'Dr. Manoj Bramhe', 'Dr. Shabana Pathan', 'Dr. Sushant Satputaley', 'Dr. Harish Rajurkar', 'Dr. Jyoti Rothe', 'Dr. Abhay Hirekhan', 'Dr. Vikas Bhowate', 'Dr. Amit Bhende', 'Dr. Manish Gudadhe', 'Dr. Abhishek Pathak', 'Dr. Pravin Sen', 'Dr. Shriraghavan Madhubushi', 'Dr. Prashant Maheshwary', 'Dr. Homeshwar Nagpure', 'Dr. Pramod Lanjewar'].map((name, i) => ({ id: `invited-${i + 1}`, name, role: '' }));
   invitedGuests.forEach((guest, index) => { guest.role = guestRoles[index]; });
   const defaults = () => ({
     guestId: invitedGuests[0].id,
@@ -41,6 +41,15 @@
       if (!data.guests.length) return fallback;
       data.event = Object.fromEntries(Object.keys(fallback.event).map(k => [k, typeof data.event?.[k] === 'string' ? data.event[k] : fallback.event[k]]));
       if (data.event.time === '2:15 PM – 4:15 PM') data.event.time = fallback.event.time;
+      // Update only the previous default titles, preserving edits and guest IDs.
+      for (const guest of data.guests) {
+        const updated = invitedGuests.find(g => g.id === guest.id && g.name.startsWith('Fr. Dr. '));
+        if (!updated) continue;
+        const oldName = updated.name.replace('Fr. Dr. ', 'Fr. ');
+        if (guest.name === oldName) guest.name = updated.name;
+        const snapshot = data.signatures?.[guest.id]?.guest;
+        if (snapshot?.name === oldName) snapshot.name = updated.name;
+      }
       for (const guest of invitedGuests) {
         const existing = data.guests.find(g => g.name.trim().replace(/\s+/g, ' ').toLowerCase() === guest.name.toLowerCase());
         if (existing) {
@@ -179,7 +188,7 @@
     photo.hidden = !source;
     if (source) photo.src = source;
     else photo.removeAttribute('src');
-    const names = guest.name.replace(/^(Fr|Dr|Prof|Mr|Mrs|Ms)\.\s*/i, '').split(/\s+/);
+    const names = guest.name.replace(/^(?:(?:Fr|Dr|Prof|Mr|Mrs|Ms)\.\s*)+/i, '').split(/\s+/);
     $('.portrait span').textContent = source ? '' : (names[0][0] + (names.length > 1 ? names.at(-1)[0] : '')).toUpperCase();
     $$('[data-guest-name]').forEach(el => { el.textContent = guest.name; });
     $$('[data-guest-role]').forEach(el => { el.textContent = guest.role; el.hidden = !guest.role; });

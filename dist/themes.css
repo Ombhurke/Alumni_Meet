@@ -105,3 +105,8 @@ body.illustrated[data-theme] .gate.stationery .folio {
 .illustrated #signature-prompt {font-size:clamp(14px,3.8vw,19px);}
 .illustrated #signature-prompt>span {margin-left:3px;}
 .illustrated .card-actions select {max-width:32vw;}
+
+/* Enlarge guest photos while keeping the initials fallback compact. */
+.stationery .portrait:has(img:not([hidden])) {
+  width:clamp(79px,min(29.744vw,14.5dvh),148px);
+}

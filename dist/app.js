@@ -13,19 +13,20 @@
     'HoD – Computer Science & Engineering (Cyber Security)', 'HoD – Computer Science & Business Systems',
     'HoD – Industrial Internet of Things (IIoT)', 'Principal, SVPCET',
     'Head – Administration Department; Coordinator – Incubation & Entrepreneurship Development',
+    'Dean Academics, SVPCET',
   ];
-  const invitedGuests = ['Fr. Paul Chandrankunnel', 'Fr. Siju Jose', 'Fr. Stanley Wilson', 'Dr. Manoj Bramhe', 'Dr. Shabana Pathan', 'Dr. Sushant Satputaley', 'Dr. Harish Rajurkar', 'Dr. Jyoti Rothe', 'Dr. Abhay Hirekhan', 'Dr. Vikas Bhowate', 'Dr. Amit Bhende', 'Dr. Manish Gudadhe', 'Dr. Abhishek Pathak', 'Dr. Pravin Sen', 'Dr. Shriraghavan Madhubushi', 'Dr. Prashant Maheshwary', 'Dr. Homeshwar Nagpure'].map((name, i) => ({ id: `invited-${i + 1}`, name, role: '' }));
+  const invitedGuests = ['Fr. Paul Chandrankunnel', 'Fr. Siju Jose', 'Fr. Stanley Wilson', 'Dr. Manoj Bramhe', 'Dr. Shabana Pathan', 'Dr. Sushant Satputaley', 'Dr. Harish Rajurkar', 'Dr. Jyoti Rothe', 'Dr. Abhay Hirekhan', 'Dr. Vikas Bhowate', 'Dr. Amit Bhende', 'Dr. Manish Gudadhe', 'Dr. Abhishek Pathak', 'Dr. Pravin Sen', 'Dr. Shriraghavan Madhubushi', 'Dr. Prashant Maheshwary', 'Dr. Homeshwar Nagpure', 'Dr. Pramod Lanjewar'].map((name, i) => ({ id: `invited-${i + 1}`, name, role: '' }));
   invitedGuests.forEach((guest, index) => { guest.role = guestRoles[index]; });
   const defaults = () => ({
     guestId: invitedGuests[0].id,
     guests: invitedGuests.map(g => ({ ...g })),
     event: {
       date: '18 December 2026',
-      time: '2:15 PM – 4:15 PM',
+      time: '1:15 PM',
       venue: 'Department of Artificial Intelligence',
       message: 'Your presence will make the occasion more special!',
     },
-    signatures: {},
+    signatureVersion: 2, signatures: {},
   });
   let storageAvailable = true;
   function readStore() {
@@ -39,11 +40,19 @@
       data.guests = data.guests.filter(g => g && typeof g.id === 'string' && typeof g.name === 'string' && typeof g.role === 'string');
       if (!data.guests.length) return fallback;
       data.event = Object.fromEntries(Object.keys(fallback.event).map(k => [k, typeof data.event?.[k] === 'string' ? data.event[k] : fallback.event[k]]));
+      if (data.event.time === '2:15 PM – 4:15 PM') data.event.time = fallback.event.time;
       for (const guest of invitedGuests) {
         const existing = data.guests.find(g => g.name.trim().replace(/\s+/g, ' ').toLowerCase() === guest.name.toLowerCase());
         if (existing) {
           if (!existing.role.trim()) existing.role = guest.role;
         } else if (!data.guests.some(g => g.id === guest.id)) data.guests.push({ ...guest });
+      }
+      // Retire pre-event test signatures once, without resetting recipients or settings.
+      if (data.signatureVersion !== 2) {
+        data.signatures = {};
+        data.signatureVersion = 2;
+        try { localStorage.setItem(STORE, JSON.stringify(data)); }
+        catch { storageAvailable = false; }
       }
       data.signatures = data.signatures && typeof data.signatures === 'object' && !Array.isArray(data.signatures) ? data.signatures : {};
       if (!data.guests.some(g => g.id === data.guestId)) data.guestId = data.guests[0].id;
@@ -89,8 +98,89 @@
     const el = $('#signature-status');
     el.textContent = message; el.classList.toggle('error', isError);
   }
+  const papers = {ivory:'Ivory Gold', sage:'Sage', blue:'Porcelain', rose:'Rose', night:'Aurora',
+    scroll:'A · Gilded', leaf:'B · Botanical', deco:'C · Art Deco', jaali:'D · Jaali'};
+  // Source rectangles on the original 1536 x 1024 comparison board.
+  // Use just the printed borders, leaving all lettering and portraits live.
+  const frames = {
+    scroll:[16,100,362,861,31,32],
+    leaf:[395,100,362,861,36,29],
+    deco:[777,100,361,861,27,28],
+    jaali:[1157,100,360,861,29,28]
+  };
+  const artwork = new Image();
+  const border = $('.art-frame');
+  function drawFrame(ctx, width, height, key, exporting = false) {
+    const [x,y,w,h,left,right] = frames[key];
+    const scale = Math.min(width / w, height / h * 1.35);
+    const top = Math.round(Math.min(103*scale, height*(exporting ? .087 : .119)));
+    const bottom = Math.round(Math.min(85*scale, height*(exporting ? .075 : .099)));
+    const edge = Math.min(width/w, scale);
+    ctx.save();
+    ctx.imageSmoothingQuality = 'high';
+    function patch(sx,sy,sw,sh,dx,dy,dw,dh) {
+      ctx.drawImage(artwork,x+sx,y+sy,sw,sh,dx,dy,dw,dh);
+    }
+    // Follow each ornament beyond the main band, stopping before the sample type.
+    const [tl,tr,bl,br] = {
+      scroll:[52,52,80,80], leaf:[68,30,75,77],
+      deco:[65,64,68,68], jaali:[60,60,62,62]
+    }[key];
+    const band = Math.round(edge*98);
+    for (const [sy,sh,dy,dh] of [[0,103,0,top],[h-85,85,height-bottom,bottom]]) {
+      patch(0,sy,98,sh,0,dy,band,dh);
+      patch(98,sy,w-196,sh,band,dy,width-2*band,dh);
+      patch(w-98,sy,98,sh,width-band,dy,band,dh);
+    }
+    const stripHeight = height-top-bottom;
+    function side(rightSide, from, to, size) {
+      const start = Math.round((from-103)*stripHeight/(h-188));
+      const end = Math.round((to-103)*stripHeight/(h-188));
+      const span = Math.round(size*band/98);
+      patch(rightSide ? w-size : 0,from,size,to-from,rightSide ? width-span : 0,top+start,span,end-start);
+    }
+    for (const isRight of [true,false]) {
+      const lower = key === 'leaf' && isRight ? 651 : key === 'deco' ? 654 : 710;
+      side(isRight,103,160,isRight ? tr : tl);
+      side(isRight,160,lower,isRight ? right : left);
+      side(isRight,lower,h-85,isRight ? br : bl);
+    }
+    ctx.restore();
+  }
+  function renderFrame() {
+    const key = document.body.dataset.paper;
+    border.hidden = !frames[key];
+    if (border.hidden || !artwork.naturalWidth || !sheet.clientWidth) return;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    border.width = Math.round(sheet.clientWidth*ratio);
+    border.height = Math.round(sheet.clientHeight*ratio);
+    drawFrame(border.getContext('2d'),border.width,border.height,key);
+  }
+  artwork.onload = renderFrame;
+  artwork.src = frameArtwork;
+
+  function selectPaper(value) {
+    document.body.dataset.paper = Object.hasOwn(papers,value) ? value : 'ivory';
+    document.body.classList.toggle('illustrated', !!frames[document.body.dataset.paper]);
+    renderFrame();
+    $$('.paper-choice').forEach(el => el.value = document.body.dataset.paper);
+    $('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--paper').trim();
+    fitInvitation();
+  }
+  function portraitFor(guest) {
+    if (guest.photo) return guest.photo;
+    const match = invitedGuests.find(g => g.name.toLowerCase() === guest.name.trim().toLowerCase());
+    return match && guestPortraits[match.id];
+  }
   function personalize() {
     const guest = currentGuest();
+    const photo = $('.portrait img');
+    const source = portraitFor(guest);
+    photo.hidden = !source;
+    if (source) photo.src = source;
+    else photo.removeAttribute('src');
+    const names = guest.name.replace(/^(Fr|Dr|Prof|Mr|Mrs|Ms)\.\s*/i, '').split(/\s+/);
+    $('.portrait span').textContent = source ? '' : (names[0][0] + (names.length > 1 ? names.at(-1)[0] : '')).toUpperCase();
     $$('[data-guest-name]').forEach(el => { el.textContent = guest.name; });
     $$('[data-guest-role]').forEach(el => { el.textContent = guest.role; el.hidden = !guest.role; });
     $$('[data-event]').forEach(el => {
@@ -102,12 +192,46 @@
     populateOpeningSelect();
   }
 
-  // One controlled transition: cut, separate ribbon halves, unfold, reveal.
+  // Account for wrapped guest titles and signed cards on smaller displays.
+  const sheet = $('.folio');
+  function fitInvitation() {
+    if (invitation.hidden) return;
+    const style = getComputedStyle(sheet);
+    const available = sheet.clientHeight - parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom) - $('.card-title').offsetHeight;
+    invitation.style.zoom = 1;
+    if (invitation.getBoundingClientRect().height <= available) return;
+    // Scaling can change line breaks. Find the largest size that still fits.
+    let low = 0.1, high = 1;
+    for (let i = 0; i < 7; i++) {
+      const scale = (low + high) / 2;
+      invitation.style.zoom = scale;
+      if (invitation.getBoundingClientRect().height <= available - 2) low = scale;
+      else high = scale;
+    }
+    invitation.style.zoom = low;
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(() => { renderFrame(); fitInvitation(); }).observe(sheet);
+  window.addEventListener('resize', fitInvitation);
+  document.fonts.ready.then(fitInvitation);
+  function setCardOpen(isOpen) {
+    gate.hidden = false;
+    gate.inert = false;
+    renderFrame();
+    gate.classList.remove('opening');
+    gate.classList.toggle('unwrapped', isOpen);
+    $('.wrapping').hidden = isOpen;
+    $('.site-header').hidden = true;
+    $('#skip-animation').hidden = isOpen;
+    $('#replay').hidden = !isOpen;
+    invitation.hidden = !isOpen;
+    invitation.inert = !isOpen;
+  }
   function finishOpening() {
     $('#guest-setup').hidden = true;
     timers.forEach(clearTimeout); timers.length = 0;
-    gate.hidden = true; gate.classList.remove('opening', 'departing');
-    invitation.hidden = false; invitation.inert = false;
+    setCardOpen(true);
+    fitInvitation();
     opened = true; opening = false;
     $('#organizer-trigger').hidden = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -115,7 +239,7 @@
     $('.skip-link').href = '#signature';
     $('.skip-link').textContent = 'Skip to signature board';
     invitation.focus({ preventScroll: true });
-    requestAnimationFrame(() => { observeReveals(); resizeCanvas(); });
+    requestAnimationFrame(resizeCanvas);
   }
   function openInvitation(instant = false) {
     if (opened) return;
@@ -124,17 +248,14 @@
     opening = true;
     $('#open-invitation').disabled = true;
     gate.classList.add('opening');
-    timers.push(setTimeout(() => gate.classList.add('departing'), 1800));
-    timers.push(setTimeout(finishOpening, 2400));
+    timers.push(setTimeout(finishOpening, 1050));
   }
   function replay() {
     timers.forEach(clearTimeout); timers.length = 0;
     opening = false; opened = false;
     $('#organizer-trigger').hidden = true;
     $('#guest-setup').hidden = true;
-    invitation.hidden = true; invitation.inert = true;
-    gate.hidden = false; gate.classList.remove('opening', 'departing');
-    gate.inert = false;
+    setCardOpen(false);
     $('#open-invitation').disabled = false;
     $('.skip-link').href = '#open-invitation';
     $('.skip-link').textContent = 'Skip to invitation';
@@ -142,7 +263,6 @@
     history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
     $('#open-invitation').focus({ preventScroll: true });
-    $$('.reveal').forEach(el => el.classList.remove('visible'));
   }
   $('#open-invitation').addEventListener('click', () => openInvitation());
   $('#skip-animation').addEventListener('click', () => openInvitation(true));
@@ -152,26 +272,13 @@
     if (!reduced.matches) gate.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
   });
   function showGuestSetup() {
-    replay(); gate.hidden = true; gate.inert = true;
+    replay(); $('.site-header').hidden = false; gate.hidden = true; gate.inert = true;
     $('#guest-setup').hidden = false; $('#organizer-trigger').hidden = false;
     $('.skip-link').href = '#opening-guest-select'; $('.skip-link').textContent = 'Skip to guest selection';
     $('#opening-guest-select').focus({ preventScroll: true });
   }
   $('#change-guest').addEventListener('click', showGuestSetup);
 
-  let observer;
-  function observeReveals() {
-    observer?.disconnect();
-    if (reduced.matches || !('IntersectionObserver' in window)) {
-      $$('.reveal').forEach(el => el.classList.add('visible')); return;
-    }
-    observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -12px 0px' });
-    $$('.reveal').forEach(el => observer.observe(el));
-  }
   let scrollQueued = false;
   window.addEventListener('scroll', () => {
     if (!opened || scrollQueued) return;
@@ -182,7 +289,7 @@
       scrollQueued = false;
     });
   }, { passive: true });
-  reduced.addEventListener('change', () => { if (opening) finishOpening(); if (opened) observeReveals(); });
+  reduced.addEventListener('change', () => { if (opening) finishOpening(); });
 
   // Settings use stable guest IDs; editing a name does not detach a signature.
   function populateSelect() {
@@ -227,22 +334,42 @@
     const guest = data.guests.find(g => g.id === $('#guest-select').value);
     $('#guest-name').value = guest?.name || '';
     $('#guest-role').value = guest?.role || '';
+    $('#guest-photo').value = '';
+    $('#remove-photo').checked = false;
+    $('#remove-photo-label').hidden = !guest?.photo;
   }
   function showSettings() {
     populateSelect(); fillGuestFields();
     ['date', 'time', 'venue', 'message'].forEach(key => { $(`#event-${key}`).value = data.event[key]; });
     $('#settings-status').textContent = '';
+    updateStorageSummary();
     dialog.showModal();
   }
   function cloneStrokes(items) { return items.map(stroke => stroke.map(p => ({ x: p.x, y: p.y }))); }
   function saveDraft() { drafts.set(data.guestId, { strokes: cloneStrokes(strokes), typed, saved, dirty }); }
-  function applySettings(present) {
+  async function cropPortrait(file) {
+    const image = await createImageBitmap(file);
+    const size = Math.min(image.width, image.height);
+    const out = document.createElement('canvas');
+    out.width = out.height = 320;
+    out.getContext('2d').drawImage(image, (image.width-size)/2, (image.height-size)/2, size, size, 0, 0, 320, 320);
+    image.close();
+    return out.toDataURL('image/jpeg', 0.87);
+  }
+  async function applySettings(present) {
     const form = $('#organizer-form');
     if (!form.reportValidity()) return;
     const name = $('#guest-name').value.trim();
     if (!name) { $('#settings-status').textContent = 'Please enter a guest name.'; $('#guest-name').focus(); return; }
-    saveDraft();
     let id = $('#guest-select').value;
+    const file = $('#guest-photo').files[0];
+    let photo;
+    if (file) {
+      try { photo = await cropPortrait(file); }
+      catch { $('#settings-status').textContent = 'Choose a readable JPG, PNG or WebP image.'; return; }
+      if (!dialog.open || id !== $('#guest-select').value || file !== $('#guest-photo').files[0]) return;
+    }
+    saveDraft();
     const role = $('#guest-role').value.trim();
     if (id === '__new__') {
       id = globalThis.crypto?.randomUUID?.() || `guest-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -251,6 +378,8 @@
       const guest = data.guests.find(g => g.id === id); guest.name = name; guest.role = role;
     }
     data.guestId = id;
+    if (photo) currentGuest().photo = photo;
+    else if ($('#remove-photo').checked) delete currentGuest().photo;
     ['date', 'time', 'venue', 'message'].forEach(key => { data.event[key] = $(`#event-${key}`).value.trim(); });
     const stored = persist();
     personalize(); loadGuestSignature(); dialog.close();
@@ -276,10 +405,11 @@
     $('#clear-signature').disabled = !hasSignature();
     $('#save-signature').disabled = !hasSignature() || (saved && !dirty);
     $('#saved-panel').hidden = !saved || dirty;
+    $('#delete-signature').hidden = !data.signatures[data.guestId];
   }
   function markEdited() {
     dirty = true; saved = false;
-    setSignatureStatus('Unsaved signature. Select Save when you’re ready.');
+    setSignatureStatus('Tap Done to keep your signature in this browser.');
     updateSignatureControls();
   }
   function paintSignature(ctx, width, height, points, text, background = true) {
@@ -380,6 +510,7 @@
       strokes = validStrokes(record.strokes); typed = typeof record.typed === 'string' ? record.typed : ''; saved = hasSignature(); dirty = false;
     } else { strokes = []; typed = ''; saved = false; dirty = false; }
     $('#typed-signature-form').hidden = true;
+    $('#typed-signature').value = '';
     restoreSavedMessage();
     setSignatureStatus(saved ? 'Your saved signature is ready.' : (hasSignature() ? 'Your unsaved draft is ready.' : ''));
     updateSignatureControls(); renderSignature(); updateSignaturePreview();
@@ -397,11 +528,10 @@
     exactSignature.getContext('2d').drawImage(canvas, 0, 0);
     const previous = data.signatures[data.guestId];
     data.signatures[data.guestId] = { strokes: cloneStrokes(strokes), typed, savedAt: new Date().toISOString(), image: exactSignature.toDataURL('image/png'), guest: { ...currentGuest() }, event: { ...data.event } };
-    downloadInvitation(exactSignature);
     if (persist()) {
       saved = true; dirty = false; drafts.delete(data.guestId);
       restoreSavedMessage();
-      setSignatureStatus('Signature saved on this device.'); updateSignatureControls();
+      setSignatureStatus('Signature saved in this browser.');
       captureSignature();
     } else {
       if (previous) data.signatures[data.guestId] = previous; else delete data.signatures[data.guestId];
@@ -426,15 +556,55 @@
     $('#signature-preview').hidden = !present;
     $('#signature-prompt').hidden = !!present;
     if (present) $('#signature-preview').src = signatureImage(record);
-    $('#slot-caption').textContent = present ? 'Saved on this device · Tap to edit' : '';
+    else $('#signature-preview').removeAttribute('src');
+    $('#slot-caption').textContent = present ? 'Saved · Download or manage' : '';
+    fitInvitation();
   }
+  function updateStorageSummary() {
+    const count = Object.keys(data.signatures).length;
+    $('#signature-count').textContent = count + (count === 1 ? ' saved signature' : ' saved signatures');
+    $('#reset-signatures').disabled = !count && !dirty && ![...drafts.values()].some(d => d.dirty);
+  }
+  function eraseSignatures(all) {
+    const target = all ? 'all guest signatures and drafts' : 'the signature for ' + currentGuest().name;
+    if (!confirm('Delete ' + target + ' from this browser? Downloaded files will remain. This cannot be undone.')) return;
+    const previous = data.signatures;
+    data.signatures = all ? {} : { ...previous };
+    if (!all) delete data.signatures[data.guestId];
+    if (!persist()) {
+      data.signatures = previous;
+      const error = 'Could not delete the saved data. Check browser storage and try again.';
+      if (all) $('#settings-status').textContent = error;
+      else setSignatureStatus(error, true);
+      return;
+    }
+    if (all) drafts.clear();
+    else drafts.delete(data.guestId);
+    $('#typed-signature').value = '';
+    loadGuestSignature();
+    updateStorageSummary();
+    if (all) $('#settings-status').textContent = 'All signatures and drafts deleted. Guest details are unchanged.';
+    else setSignatureStatus('Saved signature deleted.');
+  }
+  $('#delete-signature').addEventListener('click', () => eraseSignatures(false));
+  $('#reset-signatures').addEventListener('click', () => eraseSignatures(true));
+  window.addEventListener('storage', event => {
+    if (event.key !== STORE && event.key !== null) return;
+    const fresh = readStore();
+    const changed = JSON.stringify(data.signatures[data.guestId]) !== JSON.stringify(fresh.signatures[data.guestId]);
+    data.signatures = fresh.signatures;
+    for (const [id, draft] of drafts) if (!draft.dirty) drafts.delete(id);
+    if (changed && !dirty) loadGuestSignature();
+    updateStorageSummary();
+  });
   function closeSignature() {
     if (capturing) return;
     signatureDialog.close();
   }
   $('#signature').addEventListener('click', () => {
     if (capturing) return;
-    signatureDialog.showModal(); document.body.classList.add('signing');
+    if (saved && !dirty) updateSignatureControls();
+    signatureDialog.showModal(); signatureDialog.scrollTop = 0; document.body.classList.add('signing');
     resizeCanvas();
     if (!reduced.matches) signatureDialog.animate([{ opacity: 0, transform: 'translateY(28px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
   });
@@ -464,7 +634,6 @@
       snapshot.remove(); updateSignaturePreview(); capturing = false; area.inert = false;
       $('#close-signature').disabled = false;
       if (!reduced.matches) $('#signature').animate([{ boxShadow: '0 0 0 5px var(--line)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 550 });
-      toast('Signature saved. Your named invitation download has been requested.');
     }
   }
 
@@ -511,22 +680,42 @@
   });
   function downloadInvitation(signatureSource, record = null) {
     const guest = record?.guest || { ...currentGuest() };
-    const eventDetails = record?.event || { ...data.event };
+    const eventDetails = {...(record?.event || data.event)};
+    if (eventDetails.time === '2:15 PM – 4:15 PM') eventDetails.time = defaults().event.time;
     // A self-contained keepsake export, without any server or image dependencies.
     const out = document.createElement('canvas'); out.width = 1200; out.height = 1900;
-    const ctx = out.getContext('2d'), theme = document.body.dataset.theme;
-    const ink = theme === 'aurora' ? '#eae9fa' : theme === 'pearl' ? '#1b3766' : '#252521';
-    const bg = theme === 'aurora' ? '#101627' : theme === 'pearl' ? '#edf3fc' : '#f6f5ef';
+    const ctx = out.getContext('2d');
+    const palette = getComputedStyle(document.body);
+    const frame = document.body.dataset.paper;
+    const decorated = frames[frame] && artwork.naturalWidth;
+    const ink = palette.getPropertyValue('--print').trim();
+    const bg = palette.getPropertyValue('--paper').trim();
     ctx.fillStyle = bg; ctx.fillRect(0, 0, out.width, out.height);
-    ctx.strokeStyle = theme === 'aurora' ? '#48516c' : '#bac1c7'; ctx.lineWidth = 1; ctx.strokeRect(50, 50, 1100, 1800);
+    ctx.strokeStyle = palette.getPropertyValue('--trim').trim();
+    if (!decorated) {
+      ctx.lineWidth = 3;
+      ctx.strokeRect(42, 42, 1116, 1816);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(52, 52, 1096, 1796);
+    }
     ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '18px Arial'; ctx.fillText('A PERSONAL INVITATION', 600, 125);
-    ctx.font = '66px Georgia'; ctx.fillText('1st Alumni Meet', 600, 235);
+    ctx.font = '18px Arial'; ctx.fillText('SPECIAL INVITATION', 600, decorated ? 198 : 125);
+    ctx.font = '82px Georgia'; ctx.fillText('1st Alumni Meet', 600, decorated ? 285 : 235);
     ctx.font = 'italic 32px Georgia'; ctx.fillText('Department of Artificial Intelligence', 600, 330, 980);
+    const portrait = $('.portrait img');
+    const withPhoto = portrait.src === portraitFor(guest) && portrait.naturalWidth;
+    if (withPhoto) {
+      ctx.save();
+      ctx.lineWidth = 2; ctx.strokeRect(105,380,140,140);
+      ctx.drawImage(portrait, 110, 385, 130, 130);
+      ctx.restore();
+    }
+    const nameX = withPhoto ? 695 : 600;
+    const nameWidth = withPhoto ? 810 : 960;
     let nameSize = 46; ctx.font = `${nameSize}px Georgia`;
-    while (ctx.measureText(guest.name).width > 960 && nameSize > 16) { nameSize--; ctx.font = `${nameSize}px Georgia`; }
-    ctx.fillText(guest.name, 600, 440);
-    ctx.font = '22px Arial'; ctx.fillText(guest.role, 600, 490, 960);
+    while (ctx.measureText(guest.name).width > nameWidth && nameSize > 16) { nameSize--; ctx.font = `${nameSize}px Georgia`; }
+    ctx.fillText(guest.name, nameX, 440, nameWidth);
+    ctx.font = '22px Arial'; ctx.fillText(guest.role, nameX, 490, nameWidth);
     ctx.textAlign = 'left'; ctx.font = '26px Georgia';
     let y = wrappedText(ctx, 'The Department of Artificial Intelligence at St. Vincent Pallotti College of Engineering & Technology, Nagpur, warmly invites you to our 1st Alumni Meet.', 120, 600, 960, 43);
     if (eventDetails.message) y = wrappedText(ctx, eventDetails.message, 120, y + 30, 960, 43);
@@ -542,12 +731,17 @@
       const resized = document.createElement('canvas'); resized.width = 1200; resized.height = y + 560;
       const large = resized.getContext('2d'); large.fillStyle = bg; large.fillRect(0,0,resized.width,resized.height);
       large.drawImage(out,0,0); large.fillStyle = bg; large.fillRect(0,1800,1200,resized.height-1800);
-      large.strokeStyle = ctx.strokeStyle; large.strokeRect(50,50,1100,resized.height-100);
+      large.strokeStyle = ctx.strokeStyle; if (!decorated) large.strokeRect(50,50,1100,resized.height-100);
       addExportSignature(large, y + 30, ink, signatureSource); downloadCanvas(resized, `alumni-meet-${safeName(guest.name)}-invitation.png`); return;
     }
     addExportSignature(ctx, 1390, ink, signatureSource); downloadCanvas(out, `alumni-meet-${safeName(guest.name)}-invitation.png`);
   }
   function addExportSignature(ctx, y, ink, sig) {
+    const frame = document.body.dataset.paper;
+    if (frames[frame] && artwork.naturalWidth) {
+      drawFrame(ctx,ctx.canvas.width,ctx.canvas.height,frame,true);
+      y = Math.min(y,ctx.canvas.height - 580);
+    }
     // Uniform scaling preserves the actual signature, regardless of tablet orientation.
     const width = sig.naturalWidth || sig.width, height = sig.naturalHeight || sig.height;
     const scale = Math.min(960 / width, 280 / height);
@@ -555,7 +749,7 @@
     ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.font = '14px Arial';
     ctx.fillText('A MARK TO REMEMBER · 1st Alumni Meet', 600, y + 325);
     ctx.font = '22px Georgia';
-    ctx.fillText('Prof. Snehal Awachat · Alumni Meet Faculty Coordinator · +91 82377 76796', 600, y + 372);
+    ctx.fillText('Mrs. Snehal Awachat · Alumni Meet Faculty Coordinator · +91 82377 76796', 600, y + 372);
     ctx.fillText('Dr. Vikas Bhowate · HOD AI', 600, y + 410);
   }
   if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe($('.canvas-wrap'));
@@ -564,6 +758,11 @@
     const pendingDraft = [...drafts.values()].some(d => d.dirty && (d.strokes.length || d.typed));
     if ((dirty && hasSignature()) || pendingDraft) { event.preventDefault(); event.returnValue = ''; }
   });
+  $$('.paper-choice').forEach(select => {
+    for (const [id,label] of Object.entries(papers)) select.add(new Option(label,id));
+    select.onchange = () => { data.paper = select.value; selectPaper(data.paper); persist(); };
+  });
+  selectPaper(data.paper);
   personalize(); loadGuestSignature();
   $('.skip-link').href = '#opening-guest-select'; $('.skip-link').textContent = 'Skip to guest selection';
   if (!storageAvailable) toast('Browser storage is unavailable. You can still download your signature.');

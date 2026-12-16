@@ -1,0 +1,107 @@
+body[data-paper] {
+  --paper:#fffaf0; --print:#192f49; --trim:#ab792f; --desk:#e6ddcd; --secondary:#535366;
+}
+body[data-paper=sage] { --paper:#f7fbf4; --print:#143e34; --trim:#54816b; --desk:#d5e4da; --secondary:#425c50; }
+body[data-paper=blue] { --paper:#f8fbff; --print:#17376b; --trim:#4874aa; --desk:#d4e1f1; --secondary:#405672; }
+body[data-paper=rose] { --paper:#fff8f7; --print:#61293e; --trim:#b46c72; --desk:#eddad9; --secondary:#694854; }
+body[data-paper=night] { --paper:#10192e; --print:#edf1fc; --trim:#9aafdf; --desk:#090e19; --secondary:#c5cff2; }
+body[data-theme][data-paper]:not([data-paper=night]) {
+  --ink:var(--print)!important; --muted:var(--secondary)!important;
+  --bg:var(--desk); --surface:var(--paper); --surface-soft:var(--desk);
+  --line:color-mix(in srgb,var(--trim) 52%,transparent); --accent:var(--print);
+  --button-text:white; --seal-bg:var(--print); --seal-ink:white; --focus:var(--trim);
+  --ribbon-dark:color-mix(in srgb,var(--trim),black 42%); --ribbon:var(--trim);
+  --ribbon-light:color-mix(in srgb,var(--trim),white 60%); --shadow:#172c4726;
+  background:var(--desk); color:var(--print); color-scheme:light;
+}
+body[data-paper]:not([data-paper=night]) .ambient { background:radial-gradient(ellipse at top,#ffffff9c,transparent 78%),var(--desk); }
+body[data-paper]:not([data-paper=night]) .ambient:before,body[data-paper]:not([data-paper=night]) .ambient:after { display:none; }
+body[data-paper]:not([data-paper=night]) .setup-card { background:var(--paper); box-shadow:0 18px 55px #23314315; }
+body[data-paper]:not([data-paper=night]) .stationery .folio {
+  background:linear-gradient(120deg,#ffffff66,transparent 55%),var(--paper);
+  border-color:var(--trim); box-shadow:0 14px 48px #28211824,inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--trim);
+}
+body[data-paper] .gate.stationery { --edge:color-mix(in srgb,var(--trim) 60%,transparent); --silver:var(--secondary); }
+body[data-paper] .stationery :is(.card-title h1,.recipient h2,.event-detail .event-value,.wording,.card-actions button,.wish) {color:var(--print)}
+body[data-paper] .stationery .ornament { color:var(--trim) }
+.ornament:before,.ornament:after {background:linear-gradient(90deg,transparent,var(--trim))}
+body[data-paper] .portrait { border-radius:0; background:var(--print); color:var(--paper); outline-color:var(--trim); overflow:hidden; position:relative; }
+.portrait img {position:absolute; inset:0; object-fit:cover; border-radius:0;}
+body[data-paper]:not([data-paper=night]) .stationery .signature-preview img { filter:none; }
+body[data-paper]:not([data-paper=night]) .stationery :is(.ribbon-tail,.ribbon-band) {
+  background:linear-gradient(165deg,var(--ribbon-dark),var(--ribbon) 17%,var(--ribbon-light) 37%,var(--ribbon) 61%,var(--ribbon-light) 85%,var(--ribbon-dark));
+}
+body[data-paper]:not([data-paper=night]) .gate .open-seal {animation:none; box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--trim),0 6px 25px #1113;}
+.paper-label {display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;}
+.paper-choice {font:13px Georgia,serif; background:var(--paper);color:var(--print);border:1px solid var(--trim);border-radius:5px;padding:6px;cursor:pointer;}
+.card-actions {align-items:center;}
+.corners {position:absolute;inset:10px;pointer-events:none;color:var(--trim);z-index:3;}
+.corners i {position:absolute; width:clamp(16px,3.5dvh,34px);aspect-ratio:1;top:0;left:0;border-top:2px solid;border-left:2px solid;}
+.corners i:after {content:"";position:absolute;top:4px;left:4px;width:5px;height:5px;transform:rotate(45deg);background:currentColor;}
+.corners i:nth-child(even) {left:auto;right:0;transform:scaleX(-1);}
+.corners i:nth-child(n+3) {top:auto;bottom:0;scale:1 -1;}
+body[data-paper=sage] .corners i {border-radius:0 90%;background:color-mix(in srgb,var(--trim) 25%,transparent);}
+body[data-paper=sage] .corners i:after {border-radius:100% 0;width:45%;height:45%;transform:none;}
+body[data-paper=sage] .stationery .folio:after {border-radius:22px;}
+body[data-paper=blue] .corners i {border-width:5px; border-style:double;border-bottom:none;border-right:none;}
+body[data-paper=blue] .corners i:after {transform:none;}
+body[data-paper=blue] .card-title h1 {font-family:Cambria,Georgia,serif;letter-spacing:-.025em;}
+body[data-paper=rose] .corners i {border:1px solid;border-radius:50%;}
+body[data-paper=rose] .corners i:after {inset:20%;width:auto;height:auto;background:none;border:1px solid;}
+body[data-paper=rose] .card-title h1 {font-style:italic;}
+body[data-paper=night] .corners {display:none;}
+@media(max-width:420px){
+  .card-actions button,.card-actions select {font-size:11px;}
+  .paper-choice {padding:5px 2px;}
+}
+@media(max-height:500px){.corners {inset:5px;}}
+body[data-paper]:not([data-paper=night]) .primary-button { background:var(--print);color:var(--paper); }
+@media(max-height:720px) {
+  .guest-setup {padding:80px 14px 10px;}
+  .setup-card {padding:18px;}
+  .setup-card h1 {margin:8px 0;font-size:30px;}
+  .setup-card .opening-guest {margin-top:12px;gap:6px;}
+  .setup-card>.primary-button {margin-top:14px;}
+}
+.signature-storage { margin-top:20px; border-top:1px solid var(--line); padding-top:16px; }
+.signature-storage p { font-size:13px; line-height:1.45; margin:8px 0; }
+.signature-storage button:disabled { opacity:.55; cursor:default; }
+.signature-dialog .signature-area { display:flex; flex-direction:column; }
+.signature-dialog .saved-panel { order:-1; margin:0 0 12px; }
+.signature-dialog .saved-actions { gap:3px 18px; }
+.signature-dialog .saved-actions button { font-size:13px; }
+#delete-signature,#reset-signatures { color:#992438; }
+body[data-paper=night] :is(#delete-signature,#reset-signatures) { color:#ffadb5; }
+
+/* Illustrated stationery uses the generated borders with live card content. */
+body[data-paper=scroll] { --paper:#fcf6ea; --print:#0f244b; --trim:#a56d23; --desk:#e5dac7; --secondary:#57442c; }
+body[data-paper=leaf] { --paper:#f7f8f0; --print:#0d3929; --trim:#56734e; --desk:#d6e3d6; --secondary:#364e39; }
+body[data-paper=deco] { --paper:#faf9f9; --print:#122452; --trim:#36588c; --desk:#dbe3ef; --secondary:#32476b; }
+body[data-paper=jaali] { --paper:#ffe9e2; --print:#5e1324; --trim:#b05c47; --desk:#f3dcd4; --secondary:#743d38; }
+body.illustrated[data-theme] .gate.stationery .folio {
+  background:var(--paper); border:none; box-shadow:0 12px 38px #32241425;
+  padding: min(11.6dvh,103px) min(9.5vw,62px) min(9.7dvh,90px);
+  --space:clamp(5px,calc(3.5dvh - 18px),18px);
+}
+.illustrated .folio:after,.illustrated .corners {display:none;}
+.art-frame {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.illustrated .card-title,.illustrated #invitation {position:relative;}
+.illustrated .card-title h1 {font-weight:bold;font-size:min(8.5vw,6dvh,58px);}
+.illustrated .card-title span {color:var(--print);font-family:Georgia,serif;}
+.illustrated .wrapping p {bottom:15%;}
+.illustrated #signature {border:3px double var(--trim);border-radius:2px;padding:5px 15px;}
+.illustrated .recipient h2 {font-size:clamp(18px,min(5vw,3dvh),29px);}
+.illustrated .recipient p {font:italic clamp(12px,1.75dvh,16px)/1.2 Georgia,serif;}
+.illustrated .card-actions select {max-width:31vw;}
+@media(max-height:500px) {
+  body.illustrated[data-theme] .gate.stationery .folio {padding-inline:4vw;}
+  .illustrated .wrapping p {bottom:11%;}
+}
+
+.illustrated .card-title span {font-size:clamp(9px,2.4vw,12px);letter-spacing:.16em;}
+.illustrated .card-title h1 {font-size:min(7.6vw,5.6dvh,53px);}
+.illustrated .recipient {margin-bottom:3px;}
+.illustrated #signature {max-width:60%;padding:5px 8px;}
+.illustrated #signature-prompt {font-size:clamp(14px,3.8vw,19px);}
+.illustrated #signature-prompt>span {margin-left:3px;}
+.illustrated .card-actions select {max-width:32vw;}

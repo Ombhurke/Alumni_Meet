@@ -44,10 +44,11 @@ for key,t in themes.items():
    <p class="wording">The <strong>Department of Artificial Intelligence</strong> at St. Vincent Pallotti College of Engineering &amp; Technology, Nagpur, cordially invites you to our <strong>1st Alumni Meet</strong>.</p>
    <section class="schedule" aria-label="Event details">{details}</section>
    <p class="wish" data-event="message">Your presence will make the occasion more special!</p>
-   <div class="contacts">
-   <div><strong>Mrs. Snehal Awachat</strong><span>Alumni Meet Faculty Coordinator</span><a href="tel:+918237776796">+91 82377 76796</a></div>
-   <div><strong>Dr. Vikas Bhowate</strong><span>HOD AI</span></div>
-  </div><button class="signature-slot" id="signature" aria-haspopup="dialog" aria-controls="signature-dialog"><span class="signature-preview"><img id="signature-preview" alt="Your saved signature" hidden><span id="signature-prompt">Sign invitation <span aria-hidden="true">↗</span></span></span><span class="slot-caption" id="slot-caption"></span></button>
+   <div class="closing">
+    <em>With warm regards,</em>
+    <strong>Department of Artificial Intelligence</strong>
+    <span>St. Vincent Pallotti College of Engineering &amp; Technology, Nagpur</span>
+   </div><button class="signature-slot" id="signature" aria-haspopup="dialog" aria-controls="signature-dialog"><span class="signature-preview"><img id="signature-preview" alt="Your saved signature" hidden><span id="signature-prompt">Sign invitation <span aria-hidden="true">↗</span></span></span><span class="slot-caption" id="slot-caption"></span></button>
   </main>
  </div>
  <nav class="card-actions" aria-label="Card controls">

@@ -110,3 +110,8 @@ body.illustrated[data-theme] .gate.stationery .folio {
 .stationery .portrait:has(img:not([hidden])) {
   width:clamp(79px,min(29.744vw,14.5dvh),148px);
 }
+
+.closing { display:grid; gap:3px; text-align:center; color:var(--print); text-wrap:balance; }
+.closing em { font:italic clamp(13px,1.8dvh,16px) Georgia,serif; }
+.closing strong { font:bold clamp(15px,2.1dvh,19px)/1.2 Georgia,serif; }
+.closing span { font:clamp(12px,1.65dvh,14px)/1.3 Arial,sans-serif; color:var(--secondary); }

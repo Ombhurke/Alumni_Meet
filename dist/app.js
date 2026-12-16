@@ -747,10 +747,12 @@
     const scale = Math.min(960 / width, 280 / height);
     ctx.drawImage(sig, 120 + (960 - width * scale) / 2, y + (280 - height * scale) / 2, width * scale, height * scale);
     ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.font = '14px Arial';
-    ctx.fillText('A MARK TO REMEMBER · 1st Alumni Meet', 600, y + 325);
+    ctx.font = 'italic 23px Georgia';
+    ctx.fillText('With warm regards,', 600, y + 325);
+    ctx.font = 'bold 28px Georgia';
+    ctx.fillText('Department of Artificial Intelligence', 600, y + 365);
     ctx.font = '22px Georgia';
-    ctx.fillText('Mrs. Snehal Awachat · Alumni Meet Faculty Coordinator · +91 82377 76796', 600, y + 372);
-    ctx.fillText('Dr. Vikas Bhowate · HOD AI', 600, y + 410);
+    ctx.fillText('St. Vincent Pallotti College of Engineering & Technology, Nagpur', 600, y + 403, 960);
   }
   if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe($('.canvas-wrap'));
   else window.addEventListener('resize', resizeCanvas);

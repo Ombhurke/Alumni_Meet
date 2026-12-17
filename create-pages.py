@@ -16,19 +16,19 @@ for key,t in themes.items():
     ribbon = ''.join(f'<div class="ribbon-half {side}"><div class="ribbon-band"></div><div class="ribbon-tail"></div>{bow.replace("ID",side)}</div>' for side in ['left','right'])
     details = ''.join(f'''<div class="event-detail"><div class="detail-label"><svg viewBox="0 0 24 24" aria-hidden="true">{icons[icon]}</svg>{label}</div><div class="event-value" data-event="{field}">{sub}</div></div>''' for icon,label,field,sub in [('calendar','The date','date','18 December 2026'),('clock','The time','time','1:15 PM'),('pin','The venue','venue','Department of Artificial Intelligence')])
     html = f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="{'#090e19' if key=='aurora' else '#eeede9'}"><meta name="description" content="A personal invitation to the 1st Alumni Meet. Open, explore, and leave your signature."><title>1st Alumni Meet — {t['name']}</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="themes.css"><script src="portraits.js" defer></script><script src="frame-art.js" defer></script><script src="app.js" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="{'#090e19' if key=='aurora' else '#eeede9'}"><meta name="description" content="A personal invitation to the Alumni Meet. Open, explore, and leave your signature."><title>Alumni Meet — {t['name']}</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="themes.css"><script src="portraits.js" defer></script><script src="frame-art.js" defer></script><script src="app.js" defer></script></head>
 <body data-theme="{key}" data-paper="ivory">
 <div class="ambient" aria-hidden="true"></div><div class="page-progress" aria-hidden="true"></div>
 <a class="skip-link" href="#open-invitation">Skip to invitation</a>
-<header class="site-header"><a class="brand" href="index.html" aria-label="1st Alumni Meet invitation"><span class="brand-icon" aria-hidden="true">‹›</span>1st Alumni Meet</a><nav class="header-actions" aria-label="Invitation controls"><button class="text-button" id="organizer-trigger" aria-haspopup="dialog">Edit guest &amp; event</button></nav><div class="header-line"></div></header>
-<section class="guest-setup" id="guest-setup" aria-labelledby="setup-title"><div class="setup-card"><span class="eyebrow">1st Alumni Meet</span><h1 id="setup-title">A personal welcome.</h1><p>Select your guest, then prepare their sealed invitation.</p><div class="opening-guest"><label for="opening-guest-select">Invite a guest</label><select id="opening-guest-select" aria-label="Invite a guest"></select><button class="text-button" id="opening-edit" aria-haspopup="dialog">Add guest or edit details</button></div><label class="paper-label">Card theme<select class="paper-choice" aria-label="Card theme"></select></label><button class="primary-button" id="prepare-invitation">Next <span aria-hidden="true">→</span></button></div></section>
+<header class="site-header"><a class="brand" href="index.html" aria-label="Alumni Meet invitation"><span class="brand-icon" aria-hidden="true">‹›</span>Alumni Meet</a><nav class="header-actions" aria-label="Invitation controls"><button class="text-button" id="organizer-trigger" aria-haspopup="dialog">Edit guest &amp; event</button></nav><div class="header-line"></div></header>
+<section class="guest-setup" id="guest-setup" aria-labelledby="setup-title"><div class="setup-card"><span class="eyebrow">Alumni Meet</span><h1 id="setup-title">A personal welcome.</h1><p>Select your guest, then prepare their sealed invitation.</p><div class="opening-guest"><label for="opening-guest-select">Invite a guest</label><select id="opening-guest-select" aria-label="Invite a guest"></select><button class="text-button" id="opening-edit" aria-haspopup="dialog">Add guest or edit details</button></div><label class="paper-label">Card theme<select class="paper-choice" aria-label="Card theme"></select></label><button class="primary-button" id="prepare-invitation">Next <span aria-hidden="true">→</span></button></div></section>
 <section class="gate stationery" aria-label="Invitation" hidden inert>
  <div class="folio">
   <canvas class="art-frame" aria-hidden="true" hidden></canvas>
   <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <header class="card-title">
    <span>Special Invitation</span>
-   <h1>1st Alumni Meet</h1>
+   <h1>Alumni Meet</h1>
    <div class="ornament" aria-hidden="true">✦</div>
   </header>
   <div class="wrapping">
@@ -41,7 +41,7 @@ for key,t in themes.items():
     <div class="portrait" aria-hidden="true"><img alt="" hidden><span></span></div>
     <div><h2 data-guest-name></h2><p data-guest-role hidden></p></div>
    </div>
-   <p class="wording">The <strong>Department of Artificial Intelligence</strong> at St. Vincent Pallotti College of Engineering &amp; Technology, Nagpur, cordially invites you to our <strong>1st Alumni Meet</strong>.</p>
+   <p class="wording">The <strong>Department of Artificial Intelligence</strong> at St. Vincent Pallotti College of Engineering &amp; Technology, Nagpur, cordially invites you to our <strong>Alumni Meet</strong>.</p>
    <section class="schedule" aria-label="Event details">{details}</section>
    <p class="wish" data-event="message">Your presence will make the occasion more special!</p>
    <div class="closing">
@@ -58,7 +58,7 @@ for key,t in themes.items():
  </nav>
 </section>
 <dialog class="signature-dialog" id="signature-dialog" aria-labelledby="signature-title"><div class="signature-dialog-head"><div><span class="eyebrow">A mark to remember</span><h2 id="signature-title">Your signature.</h2><p data-guest-name></p></div><button class="secondary-button" id="close-signature" aria-label="Close signature board">Close ×</button></div>
-   <div class="signature-area"><div class="canvas-card"><div class="canvas-topline"><span><i class="pen-dot"></i>Signature board</span><span>Finger · stylus · mouse</span></div><div class="canvas-wrap"><canvas class="signature-canvas" id="signature-canvas" tabindex="0" aria-label="Draw your signature with a finger, stylus, or mouse. Alternatively use Type signature below."></canvas></div><div class="baseline"><span>YOUR SIGNATURE</span><span>1st Alumni Meet</span></div></div>
+   <div class="signature-area"><div class="canvas-card"><div class="canvas-topline"><span><i class="pen-dot"></i>Signature board</span><span>Finger · stylus · mouse</span></div><div class="canvas-wrap"><canvas class="signature-canvas" id="signature-canvas" tabindex="0" aria-label="Draw your signature with a finger, stylus, or mouse. Alternatively use Type signature below."></canvas></div><div class="baseline"><span>YOUR SIGNATURE</span><span>Alumni Meet</span></div></div>
    <div class="signature-controls"><div class="signature-tools"><button class="secondary-button" id="undo-signature" disabled>↶ Undo</button><button class="secondary-button" id="clear-signature" disabled>Clear pad</button></div><button class="primary-button" id="save-signature" disabled>Done</button></div>
    <button class="text-button" id="type-signature" style="font-size:10px;margin-top:10px">Prefer to type your signature?</button>
    <form id="typed-signature-form" hidden><div class="field"><label for="typed-signature">Type your name</label><input id="typed-signature" maxlength="80" autocomplete="name"></div><button type="submit" class="secondary-button">Use typed signature</button></form>
@@ -77,7 +77,7 @@ for key,t in themes.items():
 <p id="signature-count"></p><p>Each guest’s signature stays here after refresh. Open their signed card to download or delete it. Clearing browser data also removes saved signatures.</p>
 <button type="button" id="reset-signatures" class="secondary-button">Delete all signatures</button></section><div class="dialog-actions"><button type="button" class="secondary-button" id="apply-settings">Update invitation</button><button type="submit" class="primary-button">Present invitation <span class="arrow" aria-hidden="true">↗</span></button></div><p class="status-line" id="settings-status" role="status"></p>
 </form></div></dialog><div class="toast" role="status" hidden></div>
-<noscript><div style="position:fixed;inset:0;z-index:100;background:#fff;color:#222;padding:40px">1st Alumni Meet · 18 December 2026 · 1:15 PM · Department of Artificial Intelligence, St. Vincent Pallotti College of Engineering &amp; Technology, Nagpur</div></noscript>
+<noscript><div style="position:fixed;inset:0;z-index:100;background:#fff;color:#222;padding:40px">Alumni Meet · 18 December 2026 · 1:15 PM · Department of Artificial Intelligence, St. Vincent Pallotti College of Engineering &amp; Technology, Nagpur</div></noscript>
 </body></html>'''
     (root/f'{key}.html').write_text(html, encoding='utf-8')
 

@@ -197,7 +197,7 @@
       el.textContent = data.event[field];
       (el.closest('.event-detail') || el).hidden = !data.event[field];
     });
-    document.title = '1st Alumni Meet — Your invitation';
+    document.title = 'Alumni Meet — Your invitation';
     populateOpeningSelect();
   }
 
@@ -709,7 +709,7 @@
     }
     ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.font = '18px Arial'; ctx.fillText('SPECIAL INVITATION', 600, decorated ? 198 : 125);
-    ctx.font = '82px Georgia'; ctx.fillText('1st Alumni Meet', 600, decorated ? 285 : 235);
+    ctx.font = '82px Georgia'; ctx.fillText('Alumni Meet', 600, decorated ? 285 : 235);
     ctx.font = 'italic 32px Georgia'; ctx.fillText('Department of Artificial Intelligence', 600, 330, 980);
     const portrait = $('.portrait img');
     const withPhoto = portrait.src === portraitFor(guest) && portrait.naturalWidth;
@@ -726,7 +726,7 @@
     ctx.fillText(guest.name, nameX, 440, nameWidth);
     ctx.font = '22px Arial'; ctx.fillText(guest.role, nameX, 490, nameWidth);
     ctx.textAlign = 'left'; ctx.font = '26px Georgia';
-    let y = wrappedText(ctx, 'The Department of Artificial Intelligence at St. Vincent Pallotti College of Engineering & Technology, Nagpur, warmly invites you to our 1st Alumni Meet.', 120, 600, 960, 43);
+    let y = wrappedText(ctx, 'The Department of Artificial Intelligence at St. Vincent Pallotti College of Engineering & Technology, Nagpur, warmly invites you to our Alumni Meet.', 120, 600, 960, 43);
     if (eventDetails.message) y = wrappedText(ctx, eventDetails.message, 120, y + 30, 960, 43);
     // Event fields occupy fixed positions and long values wrap safely.
     y = Math.max(1000, y + 35);
